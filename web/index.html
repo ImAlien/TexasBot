@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#10171d">
+  <title>对坐 · 你与 Codex 的德州牌局</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/style.css">
+  <script defer src="/app.js"></script>
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <a class="brand" href="/" aria-label="对坐首页"><span class="brand-icon">♠</span><span>对坐<span class="brand-en">HEADS UP CLUB</span></span></a>
+      <div class="topbar-right"><span class="local-badge"><i id="connection-dot"></i><span id="connection">连接中</span></span><button id="rules-button" class="icon-button" aria-label="查看玩法说明">?</button></div>
+    </header>
+
+    <main>
+      <div class="page-heading"><div><p class="eyebrow">一副牌 · 两个玩家 · 每一步都是博弈</p><h1>你，与 Codex。</h1></div><span class="mode-tag">无限注德州扑克 <span>/</span> <span id="opponent-mode">自动 Bot · 进阶</span></span></div>
+      <div class="game-layout">
+        <section class="game" aria-label="德州扑克牌桌">
+          <div class="table-toolbar"><span><span class="table-number">01</span> 私人牌桌</span><span id="hand-counter">准备就绪</span><span>盲注 <b>5 / 10</b></span></div>
+          <div class="arena">
+            <div class="felt"><div class="felt-inner"></div><span class="felt-watermark">HEADS UP CLUB</span></div>
+
+            <div class="seat opponent" id="opponent-seat">
+              <div class="seat-info"><span class="avatar codex-avatar">✳</span><div><div class="player-name"><span id="opponent-name">Codex Bot</span> <span class="seat-role">对手</span><span id="opponent-dealer" class="dealer-chip" hidden>D</span></div><div class="stack" id="opponent-stack">1,000</div></div><span class="turn-indicator" id="opponent-status">等待入局</span></div>
+              <div class="hole-cards" id="opponent-cards" aria-label="Codex 底牌"></div>
+              <div class="bet-tag" id="opponent-bet" hidden></div>
+            </div>
+
+            <div class="community">
+              <div class="pot"><span>底池</span><strong id="pot">0</strong><span class="pot-unit">筹码</span></div>
+              <div class="board" id="board" aria-label="公共牌"></div>
+              <div class="street-tracker" aria-label="牌局阶段"><span data-street="preflop">翻牌前</span><i></i><span data-street="flop">翻牌</span><i></i><span data-street="turn">转牌</span><i></i><span data-street="river">河牌</span></div>
+            </div>
+
+            <div class="seat human" id="human-seat">
+              <div class="bet-tag" id="human-bet" hidden></div>
+              <div class="hole-cards" id="human-cards" aria-label="你的底牌"></div>
+              <div class="seat-info"><span class="avatar human-avatar">你</span><div><div class="player-name">你 <span class="seat-role">玩家</span><span id="human-dealer" class="dealer-chip" hidden>D</span></div><div class="stack" id="human-stack">1,000</div></div><span class="turn-indicator" id="human-status">准备好了</span></div>
+            </div>
+          </div>
+
+          <div class="action-panel">
+            <div class="action-message"><div><span class="action-dot"></span><strong id="turn-title">好牌局，从这一手开始。</strong></div><span id="turn-hint">每人 1,000 筹码，准备好就发牌。</span></div>
+            <div id="idle-actions" class="idle-actions"><button id="start-button" class="button primary">洗牌，开始第一手 <span>♠</span></button><span>安全随机洗牌 · 底牌独立可见</span></div>
+            <div id="playing-actions" class="playing-actions" hidden>
+              <div class="basic-actions"><button id="fold-button" class="button muted">弃牌</button><button id="call-button" class="button secondary">过牌</button></div>
+              <div class="raise-controls"><div class="raise-input"><label for="raise-amount">加注到</label><input id="raise-amount" type="number" min="20" step="1" value="20" inputmode="numeric"><span>筹码</span></div><div class="sizing-buttons"><button data-sizing="min">最小</button><button data-sizing="half">½ 底池</button><button data-sizing="pot">底池</button><button id="allin-button">全押</button></div></div>
+              <button id="raise-button" class="button primary">加注</button>
+            </div>
+            <div id="wait-actions" class="wait-actions" hidden><span class="waiting-orbit">✳</span><span><span id="wait-title">Bot 正在思考</span><span class="wait-detail" id="wait-detail">行动后自动更新，无需回到聊天。</span></span><button id="copy-button" class="button muted compact">复制对战提示</button></div>
+            <p id="error" role="alert" hidden></p>
+          </div>
+        </section>
+
+        <aside class="sidebar">
+          <section class="session-card"><div class="section-title"><h2>本场对战</h2><span>SESSION</span></div><div class="scoreboard"><div><strong id="your-wins">0</strong><span>你获胜</span></div><span class="score-divider">:</span><div><strong id="codex-wins">0</strong><span>Codex 获胜</span></div></div><div class="session-bottom"><span id="ties">0 手平局</span><span>虚拟筹码</span></div></section>
+          <section class="history-card"><div class="section-title"><h2>牌局动态</h2><span id="history-label">LIVE</span></div><ol id="history" aria-live="polite"><li class="empty-history">牌桌已经为你准备好。<br>发出第一张牌，故事就开始了。</li></ol></section>
+          <section class="note-card"><span class="note-symbol">♧</span><div><h2 id="opponent-note-title">自动对手，随时开打</h2><p id="opponent-note">根据公开下注估算你的范围，比较多种下注选择。只看自己的底牌。</p></div></section>
+          <button id="stats-button" class="button secondary">全部手牌 · 统计与复盘</button>
+          <button id="mode-button" class="reset-button">切换为聊天对手</button>
+          <button id="reset-button" class="reset-button">重新开始比赛</button>
+        </aside>
+      </div>
+    </main>
+    <footer><span>少一点运气，多一点思考。</span><span>本机保存牌局 <span class="footer-divider">/</span> 仅供娱乐</span></footer>
+  </div>
+
+  <dialog id="rules-dialog"><div class="dialog-heading"><h2>入座之前</h2><button id="close-rules" class="icon-button" aria-label="关闭玩法说明">×</button></div><p>你和对手各有 1,000 虚拟筹码，小盲 5，大盲 10。点击发牌后，双方各获两张底牌。</p><ol><li>庄家付小盲，翻牌前先行动；翻牌后由大盲先行动。</li><li>依次发出 3 张翻牌、1 张转牌、1 张河牌，每轮可弃牌、过牌、跟注或加注。</li><li>“加注到”指本轮总下注额。未被跟注的全押筹码会自动退回。</li><li>摊牌时，从自己的两张底牌和五张公共牌中选最佳五张。牌型相同则比较点数，完全相同平分底池。</li><li>自动模式下 Bot 会自行行动；切换为聊天对手后，才需要回聊天说“轮到你了”。</li></ol><div class="hand-ranking">同花顺 › 四条 › 葫芦 › 同花 › 顺子 › 三条 › 两对 › 一对 › 高牌</div><p class="dialog-note">自动 Bot 在本机计算，不需要 API Key。它根据可能的对手底牌估算胜率，使用近似策略，并非求解器或职业级实力认证。牌局自动保存，刷新或重启可继续。</p></dialog>
+  <dialog id="stats-dialog" aria-labelledby="stats-title">
+    <div class="dialog-heading"><h2 id="stats-title">手牌统计与复盘</h2><button id="close-stats" class="icon-button" aria-label="关闭手牌统计">×</button></div>
+    <div class="stats-toolbar"><label for="stats-scope">范围</label><select id="stats-scope"><option value="all">全部比赛</option><option value="session">本场比赛</option></select><label for="stats-view">视角</label><select id="stats-view"><option value="omniscient">上帝视角</option><option value="seat">玩家视角</option></select><button id="refresh-stats" class="button muted">刷新统计</button><button id="export-stats" class="button muted">导出牌谱 JSON</button></div>
+    <p id="stats-status" role="status" aria-live="polite">正在读取…</p>
+    <div id="stats-overview" class="stats-overview"></div>
+    <div class="stats-table-wrap"><table class="stats-table"><caption>双方表现 · 仅计算已结束手牌</caption><thead><tr><th scope="col">指标</th><th scope="col">你</th><th scope="col">对手</th></tr></thead><tbody id="stats-metrics"></tbody></table></div>
+    <p class="dialog-note">主动入池率（VPIP）不含强制盲注；翻前加注率（PFR）按手计算。平局单列，不计为胜局。净收益是筹码变化，重开补码不算盈利。上帝视角展示已结束手牌的双方底牌，包含弃牌；玩家视角隐藏未摊牌的对手底牌。进行中的手牌不进入复盘。</p>
+    <h3 class="archive-heading">逐手牌谱 <span>点击展开行动记录</span></h3>
+    <div id="stats-hands"></div>
+    <div class="stats-pagination"><button id="stats-prev" class="button muted">上一页</button><span id="stats-page">第 1 页</span><button id="stats-next" class="button muted">下一页</button></div>
+  </dialog>
+</body>
+</html>
